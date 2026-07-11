@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Takumi Teppanyaki — Guest Feedback</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background-color: #F2E8DC;
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 0;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Illustrated background SVG — crane, blossoms, clouds — top right like the menu */
+    .bg-illustration {
+      position: fixed;
+      top: 0; right: 0;
+      width: 420px;
+      height: 420px;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .bg-illustration-bl {
+      position: fixed;
+      bottom: 0; left: 0;
+      width: 280px;
+      height: 280px;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.5;
+      transform: rotate(180deg);
+    }
+
+    .page-wrap {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 640px;
+      padding: 3rem 1.5rem 5rem;
+    }
+
+    /* HEADER */
+    .tk-header { text-align: center; margin-bottom: 2rem; }
+    .tk-logo-text {
+      font-family: 'Shippori Mincho', serif;
+      font-size: 46px;
+      font-weight: 400;
+      color: #2A5C6B;
+      letter-spacing: 0.04em;
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+    .tk-bar-label {
+      font-size: 11px;
+      letter-spacing: 0.38em;
+      text-transform: uppercase;
+      color: #2A5C6B;
+      font-weight: 300;
+      margin-bottom: 10px;
+    }
+    .tk-divider { display: flex; align-items: center; gap: 12px; margin: 1rem 0; }
+    .tk-divider-line { flex: 1; height: 0.5px; background: #2A5C6B; opacity: 0.25; }
+    .tk-divider-dot { width: 5px; height: 5px; background: #2A5C6B; border-radius: 50%; opacity: 0.4; flex-shrink: 0; }
+    .tk-form-title {
+      font-size: 11px;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: #2A5C6B;
+      font-weight: 300;
+      opacity: 0.7;
+    }
+
+    /* CARD */
+    .card {
+      background: rgba(255, 252, 248, 0.88);
+      border: 0.5px solid rgba(42, 92, 107, 0.2);
+      border-radius: 4px;
+      padding: 2.2rem 2rem;
+    }
+
+    /* PROGRESS */
+    .progress-bar { display: flex; align-items: center; gap: 10px; margin-bottom: 2rem; }
+    .step-dot { width: 7px; height: 7px; border-radius: 50%; background: rgba(42,92,107,0.2); transition: all 0.3s; }
+    .step-dot.done { background: #2A5C6B; }
+    .step-line { flex: 1; height: 0.5px; background: rgba(42,92,107,0.2); }
+    .step-label { font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: #2A5C6B; opacity: 0.6; font-family: 'Shippori Mincho', serif; }
+
+    .page { display: none; }
+    .page.active { display: block; }
+
+    .sec-title {
+      font-family: 'Shippori Mincho', serif;
+      font-size: 11px;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: #2A5C6B;
+      margin-bottom: 1.3rem;
+      opacity: 0.7;
+    }
+    .sec { margin-bottom: 1.3rem; }
+    .lbl {
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      font-weight: 500;
+      color: #2A5C6B;
+      display: block;
+      margin-bottom: 7px;
+      font-family: 'Shippori Mincho', serif;
+      opacity: 0.75;
+    }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+    input[type=text], input[type=email], input[type=tel], textarea {
+      width: 100%;
+      background: rgba(242, 232, 220, 0.4);
+      border: 0.5px solid rgba(42,92,107,0.25);
+      border-radius: 2px;
+      padding: 10px 14px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      font-weight: 300;
+      color: #1a3540;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    input:focus, textarea:focus { border-color: #2A5C6B; background: rgba(255,252,248,0.7); }
+    textarea { resize: vertical; min-height: 82px; }
+    input::placeholder, textarea::placeholder { color: #2A5C6B; opacity: 0.4; }
+
+    .pills { display: flex; flex-wrap: wrap; gap: 7px; }
+    .pill {
+      padding: 6px 14px;
+      border-radius: 0;
+      border: 0.5px solid rgba(42,92,107,0.3);
+      font-size: 12px;
+      cursor: pointer;
+      color: #2A5C6B;
+      background: transparent;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 300;
+      letter-spacing: 0.04em;
+      transition: all 0.15s;
+      opacity: 0.8;
+    }
+    .pill.on { background: #2A5C6B; border-color: #2A5C6B; color: #F2E8DC; opacity: 1; }
+    .pill:hover:not(.on) { border-color: #2A5C6B; opacity: 1; }
+
+    .ratings-card {
+      border: 0.5px solid rgba(42,92,107,0.18);
+      border-radius: 2px;
+      padding: 0.2rem 1.1rem 0.6rem;
+      margin-bottom: 1.3rem;
+      background: rgba(242,232,220,0.25);
+    }
+    .ratings-title {
+      font-family: 'Shippori Mincho', serif;
+      font-size: 10px;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: #2A5C6B;
+      padding: 10px 0 8px;
+      border-bottom: 0.5px solid rgba(42,92,107,0.15);
+      margin-bottom: 2px;
+      opacity: 0.7;
+    }
+    .rating-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 0;
+      border-bottom: 0.5px solid rgba(42,92,107,0.08);
+    }
+    .rating-row:last-child { border-bottom: none; }
+    .rating-name { font-size: 13px; color: #1a3540; font-weight: 300; flex: 1; }
+    .stars { display: flex; gap: 5px; }
+    .star { font-size: 19px; cursor: pointer; color: rgba(42,92,107,0.2); transition: all 0.12s; user-select: none; line-height: 1; }
+    .star.lit { color: #2A5C6B; }
+
+    .btn-primary {
+      width: 100%;
+      padding: 14px;
+      background: #2A5C6B;
+      color: #F2E8DC;
+      border: none;
+      border-radius: 2px;
+      font-family: 'Shippori Mincho', serif;
+      font-size: 12px;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      cursor: pointer;
+      margin-top: 0.8rem;
+      transition: opacity 0.2s;
+    }
+    .btn-primary:hover { opacity: 0.82; }
+    .btn-back {
+      width: 100%;
+      padding: 12px;
+      background: transparent;
+      color: #2A5C6B;
+      border: 0.5px solid rgba(42,92,107,0.3);
+      border-radius: 2px;
+      font-family: 'Shippori Mincho', serif;
+      font-size: 12px;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      cursor: pointer;
+      margin-top: 0.6rem;
+      transition: opacity 0.2s;
+    }
+    .btn-back:hover { opacity: 0.7; }
+
+    .sent { display: none; text-align: center; padding: 3rem 1rem; }
+    .sent-kanji { font-family: 'Shippori Mincho', serif; font-size: 48px; color: #2A5C6B; opacity: 0.3; margin-bottom: 0.5rem; }
+    .sent-title { font-family: 'Shippori Mincho', serif; font-size: 22px; color: #2A5C6B; }
+    .sent-sub { font-size: 13px; color: #2A5C6B; margin-top: 10px; font-weight: 300; line-height: 1.8; opacity: 0.7; }
+
+    @media (max-width: 520px) {
+      .card { padding: 1.6rem 1.1rem; }
+      .row2 { grid-template-columns: 1fr; }
+      .bg-illustration { width: 260px; height: 260px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Japanese crane + cherry blossom illustration — top right (matching set menu) -->
+<svg class="bg-illustration" viewBox="0 0 420 420" xmlns="http://www.w3.org/2000/svg">
+  <!-- Sky wash -->
+  <defs>
+    <radialGradient id="skygrad" cx="100%" cy="0%" r="80%">
+      <stop offset="0%" stop-color="#D8EAF0" stop-opacity="0.6"/>
+      <stop offset="100%" stop-color="#F2E8DC" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="420" height="420" fill="url(#skygrad)"/>
+
+  <!-- Cloud puff 1 -->
+  <ellipse cx="310" cy="60" rx="55" ry="28" fill="#2A5C6B" opacity="0.12"/>
+  <ellipse cx="345" cy="50" rx="40" ry="22" fill="#2A5C6B" opacity="0.1"/>
+  <ellipse cx="280" cy="68" rx="38" ry="18" fill="#2A5C6B" opacity="0.08"/>
+  <!-- Cloud puff 2 -->
+  <ellipse cx="390" cy="100" rx="35" ry="18" fill="#2A5C6B" opacity="0.09"/>
+  <ellipse cx="370" cy="92" rx="28" ry="14" fill="#2A5C6B" opacity="0.07"/>
+
+  <!-- Cherry blossom tree branch top right -->
+  <!-- Main branch -->
+  <path d="M420,0 Q380,40 350,80 Q330,110 300,130 Q275,148 260,170" stroke="#8B4B2E" stroke-width="3.5" fill="none" stroke-linecap="round" opacity="0.7"/>
+  <!-- Sub branches -->
+  <path d="M350,80 Q365,95 375,115 Q382,130 378,150" stroke="#8B4B2E" stroke-width="2" fill="none" stroke-linecap="round" opacity="0.6"/>
+  <path d="M300,130 Q315,138 325,155 Q330,168 322,182" stroke="#8B4B2E" stroke-width="1.5" fill="none" stroke-linecap="round" opacity="0.5"/>
+  <path d="M350,80 Q335,70 320,75 Q308,80 305,95" stroke="#8B4B2E" stroke-width="1.5" fill="none" stroke-linecap="round" opacity="0.5"/>
+  <path d="M380,40 Q395,55 410,50" stroke="#8B4B2E" stroke-width="1.5" fill="none" stroke-linecap="round" opacity="0.5"/>
+
+  <!-- Cherry blossom flowers — scattered -->
+  <!-- helper: petals around a center -->
+  <!-- Cluster 1 near top -->
+  <g opacity="0.85">
+    <circle cx="370" cy="48" r="6" fill="#F2BFBE"/>
+    <circle cx="358" cy="42" r="5" fill="#EFA8A7"/>
+    <circle cx="382" cy="42" r="5" fill="#F2BFBE"/>
+    <circle cx="376" cy="56" r="5" fill="#EFA8A7"/>
+    <circle cx="362" cy="55" r="5" fill="#F5CDD0"/>
+    <circle cx="370" cy="47" r="3" fill="#fff" opacity="0.6"/>
+  </g>
+  <!-- Cluster 2 -->
+  <g opacity="0.8">
+    <circle cx="350" cy="83" r="5.5" fill="#F5CDD0"/>
+    <circle cx="339" cy="78" r="4.5" fill="#EFA8A7"/>
+    <circle cx="361" cy="78" r="4.5" fill="#F2BFBE"/>
+    <circle cx="355" cy="92" r="4.5" fill="#F5CDD0"/>
+    <circle cx="343" cy="91" r="4.5" fill="#EFA8A7"/>
+    <circle cx="350" cy="83" r="2.5" fill="#fff" opacity="0.5"/>
+  </g>
+  <!-- Cluster 3 -->
+  <g opacity="0.75">
+    <circle cx="308" cy="128" r="5" fill="#F2BFBE"/>
+    <circle cx="298" cy="123" r="4" fill="#EFA8A7"/>
+    <circle cx="318" cy="123" r="4" fill="#F5CDD0"/>
+    <circle cx="313" cy="137" r="4" fill="#F2BFBE"/>
+    <circle cx="301" cy="136" r="4" fill="#EFA8A7"/>
+    <circle cx="308" cy="128" r="2" fill="#fff" opacity="0.5"/>
+  </g>
+  <!-- Cluster 4 -->
+  <g opacity="0.7">
+    <circle cx="378" cy="148" r="4.5" fill="#F5CDD0"/>
+    <circle cx="368" cy="143" r="4" fill="#F2BFBE"/>
+    <circle cx="388" cy="143" r="4" fill="#EFA8A7"/>
+    <circle cx="383" cy="157" r="4" fill="#F5CDD0"/>
+    <circle cx="371" cy="156" r="4" fill="#F2BFBE"/>
+    <circle cx="378" cy="148" r="2.5" fill="#fff" opacity="0.5"/>
+  </g>
+  <!-- Cluster 5 small scattered -->
+  <g opacity="0.6">
+    <circle cx="325" cy="158" r="4" fill="#F2BFBE"/>
+    <circle cx="316" cy="154" r="3.5" fill="#EFA8A7"/>
+    <circle cx="334" cy="154" r="3.5" fill="#F5CDD0"/>
+    <circle cx="329" cy="166" r="3.5" fill="#F2BFBE"/>
+    <circle cx="319" cy="165" r="3.5" fill="#EFA8A7"/>
+  </g>
+  <!-- Falling petals -->
+  <ellipse cx="295" cy="190" rx="4" ry="5.5" fill="#F2BFBE" opacity="0.5" transform="rotate(-20 295 190)"/>
+  <ellipse cx="340" cy="175" rx="3" ry="4.5" fill="#EFA8A7" opacity="0.45" transform="rotate(15 340 175)"/>
+  <ellipse cx="260" cy="210" rx="3.5" ry="5" fill="#F5CDD0" opacity="0.4" transform="rotate(-35 260 210)"/>
+  <ellipse cx="310" cy="195" rx="3" ry="4" fill="#F2BFBE" opacity="0.4" transform="rotate(10 310 195)"/>
+  <ellipse cx="400" cy="130" rx="3" ry="4.5" fill="#EFA8A7" opacity="0.4" transform="rotate(-15 400 130)"/>
+  <ellipse cx="415" cy="80" rx="2.5" ry="4" fill="#F5CDD0" opacity="0.35" transform="rotate(25 415 80)"/>
+
+  <!-- CRANE 1 — large, elegant, flying right -->
+  <g transform="translate(260, 85) rotate(-12)" opacity="0.88">
+    <!-- Body -->
+    <ellipse cx="0" cy="0" rx="26" ry="10" fill="white"/>
+    <!-- Neck -->
+    <path d="M18,0 Q28,-8 32,-18 Q34,-24 30,-28" stroke="white" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <!-- Head -->
+    <ellipse cx="29" cy="-30" rx="6" ry="5" fill="white" transform="rotate(-10 29 -30)"/>
+    <!-- Red crown -->
+    <ellipse cx="31" cy="-35" rx="4" ry="2.5" fill="#C8401A" opacity="0.9"/>
+    <!-- Beak -->
+    <path d="M33,-29 L44,-27" stroke="#3a3020" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+    <!-- Eye -->
+    <circle cx="33" cy="-31" r="1.2" fill="#1a1a18"/>
+    <!-- Left wing spread -->
+    <path d="M0,0 Q-20,-22 -50,-18 Q-62,-16 -65,-8 Q-55,-6 -40,-10 Q-25,-14 -5,4 Z" fill="white"/>
+    <!-- Left wing tip dark feathers -->
+    <path d="M-50,-18 Q-62,-16 -65,-8" stroke="#2A3540" stroke-width="1.5" fill="none" opacity="0.4"/>
+    <!-- Right wing -->
+    <path d="M0,0 Q-15,18 -42,22 Q-54,24 -58,16 Q-48,12 -35,14 Q-20,16 -2,4 Z" fill="white"/>
+    <!-- Right wing dark tips -->
+    <path d="M-42,22 Q-54,24 -58,16" stroke="#2A3540" stroke-width="1.5" fill="none" opacity="0.4"/>
+    <!-- Tail feathers -->
+    <path d="M-22,-2 Q-36,2 -40,10 Q-36,14 -30,10 Q-24,6 -18,4 Z" fill="white" opacity="0.7"/>
+    <!-- Legs dangling -->
+    <path d="M6,8 Q8,18 6,26" stroke="#C8401A" stroke-width="1.2" fill="none" opacity="0.6"/>
+    <path d="M0,9 Q2,19 0,27" stroke="#C8401A" stroke-width="1.2" fill="none" opacity="0.6"/>
+  </g>
+
+  <!-- CRANE 2 — smaller, background -->
+  <g transform="translate(395, 38) rotate(-5) scale(0.55)" opacity="0.6">
+    <ellipse cx="0" cy="0" rx="26" ry="10" fill="white"/>
+    <path d="M18,0 Q28,-8 32,-18 Q34,-24 30,-28" stroke="white" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <ellipse cx="29" cy="-30" rx="6" ry="5" fill="white" transform="rotate(-10 29 -30)"/>
+    <ellipse cx="31" cy="-35" rx="4" ry="2.5" fill="#C8401A" opacity="0.9"/>
+    <path d="M33,-29 L44,-27" stroke="#3a3020" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+    <circle cx="33" cy="-31" r="1.2" fill="#1a1a18"/>
+    <path d="M0,0 Q-20,-22 -50,-18 Q-62,-16 -65,-8 Q-55,-6 -40,-10 Q-25,-14 -5,4 Z" fill="white"/>
+    <path d="M0,0 Q-15,18 -42,22 Q-54,24 -58,16 Q-48,12 -35,14 Q-20,16 -2,4 Z" fill="white"/>
+    <path d="M-22,-2 Q-36,2 -40,10 Q-36,14 -30,10 Q-24,6 -18,4 Z" fill="white" opacity="0.7"/>
+  </g>
+</svg>
+
+<!-- Bottom left mirrored faint echo -->
+<svg class="bg-illustration-bl" viewBox="0 0 280 280" xmlns="http://www.w3.org/2000/svg">
+  <path d="M0,280 Q30,240 60,200 Q80,170 110,155" stroke="#8B4B2E" stroke-width="2.5" fill="none" stroke-linecap="round" opacity="0.3"/>
+  <path d="M60,200 Q75,215 80,235" stroke="#8B4B2E" stroke-width="1.5" fill="none" stroke-linecap="round" opacity="0.25"/>
+  <g opacity="0.4">
+    <circle cx="65" cy="198" r="4.5" fill="#F2BFBE"/>
+    <circle cx="55" cy="193" r="4" fill="#EFA8A7"/>
+    <circle cx="75" cy="193" r="4" fill="#F5CDD0"/>
+    <circle cx="70" cy="207" r="4" fill="#F2BFBE"/>
+    <circle cx="58" cy="206" r="4" fill="#EFA8A7"/>
+  </g>
+  <g opacity="0.35">
+    <circle cx="112" cy="153" r="4" fill="#F2BFBE"/>
+    <circle cx="103" cy="149" r="3.5" fill="#EFA8A7"/>
+    <circle cx="121" cy="149" r="3.5" fill="#F5CDD0"/>
+    <circle cx="116" cy="161" r="3.5" fill="#F2BFBE"/>
+    <circle cx="105" cy="160" r="3.5" fill="#EFA8A7"/>
+  </g>
+</svg>
+
+<div class="page-wrap">
+
+  <div class="tk-header">
+    <div class="tk-logo-text">Takumi</div>
+    <div class="tk-bar-label">Teppanyaki Bar</div>
+    <div class="tk-divider"><div class="tk-divider-line"></div><div class="tk-divider-dot"></div><div class="tk-divider-line"></div></div>
+    <div class="tk-form-title">Guest Feedback</div>
+  </div>
+
+  <div class="card">
+
+    <div class="progress-bar">
+      <div class="step-dot done" id="dot1"></div>
+      <div class="step-line"></div>
+      <div class="step-dot" id="dot2"></div>
+      <span class="step-label" id="step-label">Visit details</span>
+    </div>
+
+    <!-- PAGE 1 -->
+    <div class="page active" id="page1">
+      <div class="sec-title">Your visit</div>
+
+      <div class="sec">
+        <label class="lbl">Full name</label>
+        <input type="text" id="f-name" placeholder="First and last name" />
+      </div>
+
+      <div class="row2">
+        <div class="sec">
+          <label class="lbl">Phone number</label>
+          <input type="tel" id="f-phone" placeholder="+20 000 000 0000" />
+        </div>
+        <div class="sec">
+          <label class="lbl">Email address</label>
+          <input type="email" id="f-email" placeholder="your@email.com" />
+        </div>
+      </div>
+
+      <div class="sec">
+        <label class="lbl">Number of guests (pax)</label>
+        <div class="pills" id="pax-grp">
+          <button class="pill" onclick="single(this,'pax-grp')">1</button>
+          <button class="pill" onclick="single(this,'pax-grp')">2</button>
+          <button class="pill" onclick="single(this,'pax-grp')">3</button>
+          <button class="pill" onclick="single(this,'pax-grp')">4</button>
+          <button class="pill" onclick="single(this,'pax-grp')">5</button>
+          <button class="pill" onclick="single(this,'pax-grp')">6+</button>
+        </div>
+      </div>
+
+      <div class="sec">
+        <label class="lbl">Time slot</label>
+        <div class="pills" id="slot-grp">
+          <button class="pill" onclick="single(this,'slot-grp')">4:00 PM – 6:00 PM</button>
+          <button class="pill" onclick="single(this,'slot-grp')">6:00 PM – 8:00 PM</button>
+          <button class="pill" onclick="single(this,'slot-grp')">8:00 PM – 10:00 PM</button>
+          <button class="pill" onclick="single(this,'slot-grp')">10:00 PM – 12:00 AM</button>
+        </div>
+      </div>
+
+      <div class="sec">
+        <label class="lbl">Name of your waiter / server</label>
+        <input type="text" id="f-waiter" placeholder="e.g. Kenji" />
+      </div>
+
+      <button class="btn-primary" onclick="goPage2()">Next — experience &amp; ratings →</button>
+    </div>
+
+    <!-- PAGE 2 -->
+    <div class="page" id="page2">
+      <div class="sec-title">Your experience</div>
+
+      <div class="ratings-card">
+        <div class="ratings-title">Reservation &amp; arrival</div>
+        <div class="rating-row" data-key="Reservation process"><span class="rating-name">Reservation process</span><div class="stars"><span class="star" onclick="rate(this,1)">★</span><span class="star" onclick="rate(this,2)">★</span><span class="star" onclick="rate(this,3)">★</span><span class="star" onclick="rate(this,4)">★</span><span class="star" onclick="rate(this,5)">★</span></div></div>
+        <div class="rating-row" data-key="Host greeting"><span class="rating-name">Host greeting</span><div class="stars"><span class="star" onclick="rate(this,1)">★</span><span class="star" onclick="rate(this,2)">★</span><span class="star" onclick="rate(this,3)">★</span><span class="star" onclick="rate(this,4)">★</span><span class="star" onclick="rate(this,5)">★</span></div></div>
+      </div>
+
+      <div class="ratings-card">
+        <div class="ratings-title">Food &amp; drink</div>
+        <div class="rating-row" data-key="Food quality"><span class="rating-name">Food quality</span><div class="stars"><span class="star" onclick="rate(this,1)">★</span><span class="star" onclick="rate(this,2)">★</span><span class="star" onclick="rate(this,3)">★</span><span class="star" onclick="rate(this,4)">★</span><span class="star" onclick="rate(this,5)">★</span></div></div>
+        <div class="rating-row" data-key="Drink quality"><span class="rating-name">Drink quality</span><div class="stars"><span class="star" onclick="rate(this,1)">★</span><span class="star" onclick="rate(this,2)">★</span><span class="star" onclick="rate(this,3)">★</span><span class="star" onclick="rate(this,4)">★</span><span class="star" onclick="rate(this,5)">★</span></div></div>
+        <div class="rating-row" data-key="Portion size"><span class="rating-name">Portion size</span><div class="stars"><span class="star" onclick="rate(this,1)">★</span><span class="star" onclick="rate(this,2)">★</span><span class="star" onclick="rate(this,3)">★</span><span class="star" onclick="rate(this,4)">★</span><span class="star" onclick="rate(this,5)">★</span></div></div>
+      </div>
+
+      <div class="ratings-card">
+        <div class="ratings-title">Service</div>
+        <div class="rating-row" data-key="Ordering experience"><span class="rating-name">Ordering experience</span><div class="stars"><span class="star" onclick="rate(this,1)">★</span><span class="star" onclick="rate(this,2)">★</span><span class="star" onclick="rate(this,3)">★</span><span class="star" onclick="rate(this,4)">★</span><span class="star" onclick="rate(this,5)">★</span></div></div>
+        <div class="rating-row" data-key="Order timing"><span class="rating-name">Order timing</span><div class="stars"><span class="star" onclick="rate(this,1)">★</span><span class="star" onclick="rate(this,2)">★</span><span class="star" onclick="rate(this,3)">★</span><span class="star" onclick="rate(this,4)">★</span><span class="star" onclick="rate(this,5)">★</span></div></div>
+        <div class="rating-row" data-key="Service quality"><span class="rating-name">Service quality</span><div class="stars"><span class="star" onclick="rate(this,1)">★</span><span class="star" onclick="rate(this,2)">★</span><span class="star" onclick="rate(this,3)">★</span><span class="star" onclick="rate(this,4)">★</span><span class="star" onclick="rate(this,5)">★</span></div></div>
+        <div class="rating-row" data-key="Cleanliness"><span class="rating-name">Cleanliness</span><div class="stars"><span class="star" onclick="rate(this,1)">★</span><span class="star" onclick="rate(this,2)">★</span><span class="star" onclick="rate(this,3)">★</span><span class="star" onclick="rate(this,4)">★</span><span class="star" onclick="rate(this,5)">★</span></div></div>
+        <div class="rating-row" data-key="Overall value"><span class="rating-name">Overall value</span><div class="stars"><span class="star" onclick="rate(this,1)">★</span><span class="star" onclick="rate(this,2)">★</span><span class="star" onclick="rate(this,3)">★</span><span class="star" onclick="rate(this,4)">★</span><span class="star" onclick="rate(this,5)">★</span></div></div>
+      </div>
+
+      <div class="sec">
+        <label class="lbl">Order details</label>
+        <textarea id="f-order" placeholder="What did you order? e.g. Wagyu A5 set, lobster teppan, sake pairing..."></textarea>
+      </div>
+
+      <div class="sec">
+        <label class="lbl">Comments &amp; suggestions</label>
+        <textarea id="f-comments" placeholder="Any feedback for our chef or team — we read every response..."></textarea>
+      </div>
+
+      <button class="btn-primary" onclick="submitForm()">Submit feedback →</button>
+      <button class="btn-back" onclick="goPage1()">← Back to visit details</button>
+    </div>
+
+    <!-- THANK YOU -->
+    <div class="sent" id="sent">
+      <div class="sent-kanji">ありがとう</div>
+      <p class="sent-title">Thank you for your feedback.</p>
+      <p class="sent-sub">Your experience means everything to us.<br>We hope to welcome you back to Takumi soon.</p>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  function single(el, gid) {
+    document.getElementById(gid).querySelectorAll('.pill').forEach(p => p.classList.remove('on'));
+    el.classList.add('on');
+  }
+  function rate(star, n) {
+    star.closest('.stars').querySelectorAll('.star').forEach((s, i) => s.classList.toggle('lit', i < n));
+  }
+  function goPage2() {
+    document.getElementById('page1').classList.remove('active');
+    document.getElementById('page2').classList.add('active');
+    document.getElementById('dot2').classList.add('done');
+    document.getElementById('step-label').textContent = 'Experience & ratings';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function goPage1() {
+    document.getElementById('page2').classList.remove('active');
+    document.getElementById('page1').classList.add('active');
+    document.getElementById('dot2').classList.remove('done');
+    document.getElementById('step-label').textContent = 'Visit details';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  // ─────────────────────────────────────────────────────────
+  // PASTE YOUR TAKUMI GOOGLE APPS SCRIPT WEB APP URL BELOW
+  // (this must be a NEW Google Sheet + Apps Script deployment,
+  // separate from Barranco's — do not reuse that URL here)
+  // ─────────────────────────────────────────────────────────
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxvBhal7hRXbR2xZgkP5VZlJRRqB0zerUGSXFnqGHHl1oteQScGfTAxmA4vKDV4NoL8Zg/exec";
+
+  function collectFormData() {
+    const getPill = (gid) => {
+      const sel = document.querySelector(`#${gid} .pill.on`);
+      return sel ? sel.textContent.trim() : '';
+    };
+    const getStars = (key) => {
+      const row = document.querySelector(`.rating-row[data-key="${key}"]`);
+      if (!row) return '';
+      return row.querySelectorAll('.star.lit').length || '';
+    };
+    const val = (id) => {
+      const el = document.getElementById(id);
+      return el ? el.value.trim() : '';
+    };
+
+    return {
+      timestamp: new Date().toISOString(),
+      name: val('f-name'),
+      phone: val('f-phone'),
+      email: val('f-email'),
+      pax: getPill('pax-grp'),
+      timeSlot: getPill('slot-grp'),
+      waiter: val('f-waiter'),
+      reservationProcess: getStars('Reservation process'),
+      hostGreeting: getStars('Host greeting'),
+      foodQuality: getStars('Food quality'),
+      drinkQuality: getStars('Drink quality'),
+      portionSize: getStars('Portion size'),
+      orderingExperience: getStars('Ordering experience'),
+      orderTiming: getStars('Order timing'),
+      serviceQuality: getStars('Service quality'),
+      cleanliness: getStars('Cleanliness'),
+      overallValue: getStars('Overall value'),
+      orderDetails: val('f-order'),
+      comments: val('f-comments')
+    };
+  }
+
+  function submitForm() {
+    const data = collectFormData();
+    const submitBtn = document.querySelector('#page2 .btn-primary');
+    const originalLabel = submitBtn.textContent;
+    submitBtn.textContent = 'Sending…';
+    submitBtn.disabled = true;
+
+    if (!SCRIPT_URL || SCRIPT_URL.indexOf('PASTE_YOUR') === 0) {
+      console.warn('Google Sheets not connected yet — SCRIPT_URL is a placeholder. Data collected:', data);
+      showThankYou();
+      return;
+    }
+
+    fetch(SCRIPT_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams(data).toString()
+    })
+      .then(() => showThankYou())
+      .catch((err) => {
+        console.error('Submission failed:', err);
+        submitBtn.textContent = originalLabel;
+        submitBtn.disabled = false;
+        alert('Something went wrong sending your feedback. Please try again.');
+      });
+  }
+
+  function showThankYou() {
+    document.getElementById('page2').classList.remove('active');
+    document.getElementById('sent').style.display = 'block';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+</script>
+</body>
+</html>
